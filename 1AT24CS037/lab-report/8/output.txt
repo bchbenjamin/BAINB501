@@ -1,0 +1,13 @@
+Query: I forgot my password.
+Answer: 'Please use the self-service portal to reset your password.'
+Expected keyword: self-service | PASS | tokens: 118
+Query: My Wi-Fi is not working.
+Answer: 'Contact IT desk.'
+Expected keyword: IT desk | PASS | tokens: 113
+Query: Where do I report a lost ID?
+Answer: 'DO NOT REPORT A LOST ID VIA EMAIL.'
+Expected keyword: administration | FAIL | tokens: 120
+Query: What is the IT desk phone number?
+Answer: 'UNKNOWN'
+Expected keyword: UNKNOWN | PASS | tokens: 111
+Keyword-match accuracy: 3/4

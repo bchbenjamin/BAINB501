@@ -1,0 +1,25 @@
+Zero-shot
+What a wonderful experience! | positive -> positive, positive
+I regret buying this. | negative -> negative, negative
+The package arrived on Monday. | neutral -> neutral, neutral
+Accuracy: 100.0%
+Consistency: 100.0%
+Total tokens: 212
+
+One-shot
+What a wonderful experience! | positive -> positive, positive
+I regret buying this. | negative -> negative, negative
+The package arrived on Monday. | neutral -> neutral, neutral
+Accuracy: 100.0%
+Consistency: 100.0%
+Total tokens: 308
+
+Few-shot
+What a wonderful experience! | positive -> positive, positive
+I regret buying this. | negative -> negative, negative
+The package arrived on Monday. | neutral -> positive, positive
+Accuracy: 66.7%
+Consistency: 100.0%
+Total tokens: 500
+
+

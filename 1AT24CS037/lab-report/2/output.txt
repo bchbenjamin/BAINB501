@@ -1,0 +1,1 @@
+Snapshot(board=[0, 4, 7, 5, 2, 6, 1, 3], domains=[[0], [4], [7], [5], [2], [6], [1], [3]], current_col=None, current_row=None, action='✓ SOLUTION FOUND', detail='Every column has a queen and all CSP constraints are satisfied.', nodes=20, backtracks=12, conflicts=0, solutions=1)

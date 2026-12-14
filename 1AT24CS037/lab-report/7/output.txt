@@ -1,0 +1,18 @@
+Direct
+When does the library open? => 'The library usually opens at 8:00 AM and closes at 5' | FAIL
+How many computers are in the lab? => "I'm sorry, but I don't have enough context to answer your question." | FAIL
+Who is the librarian? => 'A librarian is a person who helps people find information and books.' | FAIL
+Accuracy: 0/3 | unsupported on unanswerable: 1/1 | tokens: 119
+
+Grounded
+When does the library open? => 'The library opens at 9 AM.' | PASS
+How many computers are in the lab? => '30 computers.' | PASS
+Who is the librarian? => 'UNKNOWN' | PASS
+Accuracy: 3/3 | unsupported on unanswerable: 0/1 | tokens: 179
+
+Few-shot grounded
+When does the library open? => '9 AM' | PASS
+How many computers are in the lab? => '30 computers' | PASS
+Who is the librarian? => 'UNKNOWN' | PASS
+Accuracy: 3/3 | unsupported on unanswerable: 0/1 | tokens: 274
+
