@@ -1,262 +1,90 @@
-# Implement Zero-shot, One-shot, and Few-shot prompting for a text classification task. Compare response accuracy, token usage, and consistency.This implementation uses sentiment classification through any compatible OpenAI Chat Completions API, including your AI gateway, with a graphical interface.
+"""Manual-aligned sentiment classification. Local OpenAI-compatible API."""
+from pathlib import Path
+import json, time, urllib.request
+import pandas as pd
 
-import tkinter as tk
-from tkinter import ttk
-import json
-import urllib.request
-import urllib.error
-import threading
-import queue
-from urllib.parse import urlsplit
-
-
-# Training examples for prompting
-examples = [
-    ("I loved this movie.", "positive"),
-    ("Terrible service.", "negative"),
-    ("The store opens at nine.", "neutral")
+URL = "http://127.0.0.1:18282/v1/chat/completions"
+MODEL = "qwen2.5-0.5b"
+dataset = [
+    ("This movie was fantastic! Loved every moment.", "Positive"),
+    ("Absolutely terrible experience, waste of money.", "Negative"),
+    ("The food was decent, but the service was slow.", "Negative"),
+    ("What a wonderful day, the sun is shining.", "Positive"),
+    ("I have no strong feelings about this product.", "Neutral"),
+    ("This is the best product I've ever bought!", "Positive"),
+    ("My order arrived broken and late.", "Negative"),
+    ("Such an inspiring story, highly recommend.", "Positive"),
 ]
+df = pd.DataFrame(dataset, columns=["text", "true_label"])
+one_example = ("This product is amazing!", "Positive")
+few_examples = [dataset[i] for i in (0, 1, 3)]
 
-# Test dataset
-tests = [
-    ("What a wonderful experience!", "positive"),
-    ("I regret buying this.", "negative"),
-    ("The package arrived on Monday.", "neutral")
-]
+def classify(text, examples=(), one=False):
+    prompt = ("Classify the sentiment of the following text as either "
+              "'Positive' or 'Negative'.\n")
+    if examples:
+        prompt += "\n"
+        if one:
+            prompt += "Example:\n"
+        prompt += "".join(f"Text: {t}\nSentiment: {l}\n\n"
+                          for t, l in examples)
+    prompt += f"Text: {text}\nSentiment:"
+    payload = {"model": MODEL, "messages": [{"role": "user",
+               "content": prompt}], "temperature": 0.3, "max_tokens": 12}
+    req = urllib.request.Request(URL, json.dumps(payload).encode(),
+                                  {"Content-Type": "application/json"})
+    start = time.perf_counter()
+    with urllib.request.urlopen(req, timeout=60) as response:
+        data = json.load(response)
+    elapsed = time.perf_counter() - start
+    prediction = data["choices"][0]["message"]["content"].strip()
+    u = data["usage"]
+    return prediction, elapsed, u["prompt_tokens"], u["completion_tokens"]
 
+def zero_shot_classify(text):
+    return classify(text)
 
-# Automatically correct API endpoint
-def normalize_url(url):
-    url = url.strip().rstrip("/")
-    parts = urlsplit(url)
+def one_shot_classify(text):
+    return classify(text, [one_example], one=True)
 
-    if parts.scheme not in ("http", "https") or not parts.netloc:
-        raise ValueError("Enter a valid HTTP or HTTPS API URL.")
+def few_shot_classify(text):
+    return classify(text, few_examples)
 
-    if parts.hostname == "ai.bchbenjamin.in" and parts.path in (
-        "", "/v1", "/v1/chat/completions"
-    ):
-        url = "http://127.0.0.1:18282/v1"
+def evaluate():
+    results, summaries = [], []
+    for name, fn in [("Zero-shot", zero_shot_classify),
+                     ("One-shot", one_shot_classify),
+                     ("Few-shot", few_shot_classify)]:
+        for i, row in df.iterrows():
+            for repeat in (1, 2):
+                pred, elapsed, inp, out = fn(row.text)
+                results.append(dict(strategy=name, case=i+1, repeat=repeat,
+                    text=row.text, true_label=row.true_label,
+                    predicted_label=pred, seconds=round(elapsed, 3),
+                    input_tokens=inp, output_tokens=out,
+                    correct=pred.casefold()==row.true_label.casefold()))
+        table = pd.DataFrame(results)
+        t = table[table.strategy == name]
+        consistent = t.groupby("case").predicted_label.apply(
+            lambda x: x.str.casefold().nunique() == 1).mean()
+        summaries.append(dict(strategy=name, accuracy=t.correct.mean(),
+            consistency=consistent, input_tokens=int(t.input_tokens.sum()),
+            output_tokens=int(t.output_tokens.sum()),
+            mean_seconds=round(t.seconds.mean(), 3)))
+    return pd.DataFrame(results), pd.DataFrame(summaries)
 
-    if url.endswith("/chat/completions"):
-        return url
-
-    if url.endswith("/v1"):
-        return url + "/chat/completions"
-
-    return url + "/v1/chat/completions"
-
-
-# Perform sentiment classification using an LLM
-def classify(url, model, key, sentence, shots):
-    messages = [{
-        "role": "system",
-        "content": "Classify sentiment as positive, negative "
-                   "or neutral. Return only the label."
-    }]
-
-    # Add examples depending on prompting technique
-    for text, label in examples[:shots]:
-        messages += [
-            {"role": "user", "content": text},
-            {"role": "assistant", "content": label}
-        ]
-
-    messages.append({
-        "role": "user",
-        "content": sentence
-    })
-
-    data = json.dumps({
-        "model": model,
-        "messages": messages,
-        "temperature": 0.3, "max_tokens": 12
-    }).encode()
-
-    headers = {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-        "User-Agent": "AI-Lab5/1.0"
-    }
-
-    if key:
-        headers["Authorization"] = "Bearer " + key
-
-    req = urllib.request.Request(
-        normalize_url(url),
-        data=data,
-        headers=headers
-    )
-
-    try:
-        with urllib.request.urlopen(req, timeout=30) as response:
-            result = json.load(response)
-
-    except urllib.error.HTTPError as error:
-        detail = error.read().decode(
-            "utf-8", errors="replace"
-        )[:400]
-
-        raise RuntimeError(
-            f"HTTP {error.code}: {detail}"
-        ) from error
-
-    label = result["choices"][0]["message"]["content"].strip().lower()
-
-    return label, (result.get("usage") or {}).get("total_tokens")
-
-
-# Compare prompting techniques
-def evaluate(url, model, key):
-    report = []
-
-    for name, shots in [
-        ("Zero-shot", 0),
-        ("One-shot", 1),
-        ("Few-shot", 3)
-    ]:
-        correct = consistent = tokens = 0
-        known = True
-
-        report.append(name)
-
-        for sentence, actual in tests:
-            predictions = []
-
-            # Repeat classification to measure consistency
-            for _ in range(2):
-                label, count = classify(
-                    url, model, key, sentence, shots
-                )
-
-                predictions.append(label)
-                correct += label == actual
-
-                if count is None:
-                    known = False
-                else:
-                    tokens += count
-
-            consistent += (
-                predictions[0] == predictions[1]
-                and predictions[0] in
-                ("positive", "negative", "neutral")
-            )
-
-            report.append(
-                f"{sentence} | {actual} -> "
-                f"{', '.join(predictions)}"
-            )
-
-        # Calculate evaluation metrics
-        report.append(
-            f"Accuracy: {correct / (2 * len(tests)):.1%}"
-        )
-
-        report.append(
-            f"Consistency: {consistent / len(tests):.1%}"
-        )
-
-        report.append(
-            f"Total tokens: {tokens if known else 'Unavailable'}\n"
-        )
-
-    return "\n".join(report)
-
-
-# Graphical user interface
-def build():
-    root = tk.Tk()
-    root.title("AI Lab 5 - Prompt Engineering")
-    root.geometry("780x550")
-
-    fields = []
-
-    for label in [
-        "Chat completions URL",
-        "Model ID",
-        "API key (optional)"
-    ]:
-        ttk.Label(root, text=label).pack(
-            anchor="w", padx=10
-        )
-
-        entry = ttk.Entry(
-            root, show="*" if "key" in label else ""
-        )
-
-        # Default API configuration
-        if label == "Chat completions URL":
-            entry.insert(
-                0, "http://127.0.0.1:18282/v1"
-            )
-
-        elif label == "Model ID":
-            entry.insert(0, "qwen2.5-0.5b")
-
-        entry.pack(fill="x", padx=10, pady=3)
-        fields.append(entry)
-
-    output = tk.Text(root, wrap="word")
-    results = queue.Queue()
-
-    # Display results without freezing the GUI
-    def poll():
-        try:
-            result = results.get_nowait()
-
-        except queue.Empty:
-            root.after(100, poll)
-            return
-
-        output.delete("1.0", "end")
-        output.insert("end", result)
-        button.config(state="normal")
-
-    def run():
-        url, model, key = [
-            entry.get().strip() for entry in fields
-        ]
-
-        if not url or not model:
-            output.delete("1.0", "end")
-            output.insert(
-                "end", "Enter the API URL and model ID."
-            )
-            return
-
-        button.config(state="disabled")
-        output.delete("1.0", "end")
-        output.insert("end", "Evaluating 18 API requests...")
-
-        def worker():
-            try:
-                results.put(evaluate(url, model, key))
-
-            except Exception as error:
-                results.put("Error: " + str(error))
-
-        threading.Thread(
-            target=worker, daemon=True
-        ).start()
-
-        root.after(100, poll)
-
-    button = ttk.Button(
-        root,
-        text="Compare prompting techniques",
-        command=run
-    )
-
-    button.pack(pady=8)
-
-    output.pack(
-        fill="both", expand=True, padx=10, pady=10
-    )
-
-    return root, fields, button, output
-
-
-# Main program
 if __name__ == "__main__":
-    build()[0].mainloop()
+    results, summary = evaluate()
+    out = Path(__file__).resolve().parent
+    results.to_csv(out/"predictions.csv", index=False)
+    summary.to_csv(out/"summary.csv", index=False)
+    print("Model:", MODEL, "| manual dataset, 8 cases x 2 repetitions")
+    print("Dataset:", df.to_string(index=False), sep="\n")
+    for name, table in results.groupby("strategy", sort=False):
+        print("\n", name)
+        print(table[["case","repeat","true_label","predicted_label",
+                     "seconds","input_tokens","output_tokens"]].to_string(index=False))
+    print("\nSummary (accuracy and consistency are fractions):")
+    print(summary.to_string(index=False))
+    print("\nManual uses binary prompts although case 5 is Neutral.")
+    print("Few-shot examples overlap cases 1, 2 and 4; not a held-out evaluation.")

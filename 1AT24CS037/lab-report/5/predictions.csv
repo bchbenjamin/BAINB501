@@ -1,0 +1,49 @@
+strategy,case,repeat,text,true_label,predicted_label,seconds,input_tokens,output_tokens,correct
+Zero-shot,1,1,This movie was fantastic! Loved every moment.,Positive,Positive,0.213,39,2,True
+Zero-shot,1,2,This movie was fantastic! Loved every moment.,Positive,Positive,0.03,39,2,True
+Zero-shot,2,1,"Absolutely terrible experience, waste of money.",Negative,Negative,0.09,38,2,True
+Zero-shot,2,2,"Absolutely terrible experience, waste of money.",Negative,Negative,0.032,38,2,True
+Zero-shot,3,1,"The food was decent, but the service was slow.",Negative,Negative,0.104,41,2,True
+Zero-shot,3,2,"The food was decent, but the service was slow.",Negative,Negative,0.032,41,2,True
+Zero-shot,4,1,"What a wonderful day, the sun is shining.",Positive,Positive,0.096,40,2,True
+Zero-shot,4,2,"What a wonderful day, the sun is shining.",Positive,Positive,0.028,40,2,True
+Zero-shot,5,1,I have no strong feelings about this product.,Neutral,Negative,0.091,39,2,False
+Zero-shot,5,2,I have no strong feelings about this product.,Neutral,Negative,0.027,39,2,False
+Zero-shot,6,1,This is the best product I've ever bought!,Positive,Positive,0.093,40,2,True
+Zero-shot,6,2,This is the best product I've ever bought!,Positive,Positive,0.027,40,2,True
+Zero-shot,7,1,My order arrived broken and late.,Negative,Negative,0.109,37,2,True
+Zero-shot,7,2,My order arrived broken and late.,Negative,Negative,0.028,37,2,True
+Zero-shot,8,1,"Such an inspiring story, highly recommend.",Positive,Positive,0.086,38,2,True
+Zero-shot,8,2,"Such an inspiring story, highly recommend.",Positive,Positive,0.028,38,2,True
+One-shot,1,1,This movie was fantastic! Loved every moment.,Positive,Positive,0.095,53,2,True
+One-shot,1,2,This movie was fantastic! Loved every moment.,Positive,Positive,0.023,53,2,True
+One-shot,2,1,"Absolutely terrible experience, waste of money.",Negative,Negative,0.056,52,2,True
+One-shot,2,2,"Absolutely terrible experience, waste of money.",Negative,Negative,0.025,52,2,True
+One-shot,3,1,"The food was decent, but the service was slow.",Negative,Negative,0.082,55,2,True
+One-shot,3,2,"The food was decent, but the service was slow.",Negative,Negative,0.023,55,2,True
+One-shot,4,1,"What a wonderful day, the sun is shining.",Positive,Positive,0.09,54,2,True
+One-shot,4,2,"What a wonderful day, the sun is shining.",Positive,Positive,0.03,54,2,True
+One-shot,5,1,I have no strong feelings about this product.,Neutral,Negative,0.093,53,2,False
+One-shot,5,2,I have no strong feelings about this product.,Neutral,Negative,0.027,53,2,False
+One-shot,6,1,This is the best product I've ever bought!,Positive,Positive,0.095,54,2,True
+One-shot,6,2,This is the best product I've ever bought!,Positive,Positive,0.027,54,2,True
+One-shot,7,1,My order arrived broken and late.,Negative,Negative,0.084,51,2,True
+One-shot,7,2,My order arrived broken and late.,Negative,Negative,0.027,51,2,True
+One-shot,8,1,"Such an inspiring story, highly recommend.",Positive,Positive,0.085,52,2,True
+One-shot,8,2,"Such an inspiring story, highly recommend.",Positive,Positive,0.027,52,2,True
+Few-shot,1,1,This movie was fantastic! Loved every moment.,Positive,Positive,0.315,87,2,True
+Few-shot,1,2,This movie was fantastic! Loved every moment.,Positive,Positive,0.032,87,2,True
+Few-shot,2,1,"Absolutely terrible experience, waste of money.",Negative,Negative,0.092,86,2,True
+Few-shot,2,2,"Absolutely terrible experience, waste of money.",Negative,Negative,0.031,86,2,True
+Few-shot,3,1,"The food was decent, but the service was slow.",Negative,Negative,0.107,89,2,True
+Few-shot,3,2,"The food was decent, but the service was slow.",Negative,Negative,0.032,89,2,True
+Few-shot,4,1,"What a wonderful day, the sun is shining.",Positive,Positive,0.104,88,2,True
+Few-shot,4,2,"What a wonderful day, the sun is shining.",Positive,Positive,0.035,88,2,True
+Few-shot,5,1,I have no strong feelings about this product.,Neutral,Neutral,0.101,87,2,True
+Few-shot,5,2,I have no strong feelings about this product.,Neutral,Positive,0.032,87,2,False
+Few-shot,6,1,This is the best product I've ever bought!,Positive,Positive,0.097,88,2,True
+Few-shot,6,2,This is the best product I've ever bought!,Positive,Positive,0.027,88,2,True
+Few-shot,7,1,My order arrived broken and late.,Negative,Negative,0.095,85,2,True
+Few-shot,7,2,My order arrived broken and late.,Negative,Negative,0.03,85,2,True
+Few-shot,8,1,"Such an inspiring story, highly recommend.",Positive,Positive,0.086,86,2,True
+Few-shot,8,2,"Such an inspiring story, highly recommend.",Positive,Positive,0.028,86,2,True

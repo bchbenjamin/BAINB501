@@ -1,25 +1,77 @@
-Zero-shot
-What a wonderful experience! | positive -> positive, positive
-I regret buying this. | negative -> negative, negative
-The package arrived on Monday. | neutral -> neutral, neutral
-Accuracy: 100.0%
-Consistency: 100.0%
-Total tokens: 212
+Model: qwen2.5-0.5b | manual dataset, 8 cases x 2 repetitions
+Dataset:
+                                           text true_label
+  This movie was fantastic! Loved every moment.   Positive
+Absolutely terrible experience, waste of money.   Negative
+ The food was decent, but the service was slow.   Negative
+      What a wonderful day, the sun is shining.   Positive
+  I have no strong feelings about this product.    Neutral
+     This is the best product I've ever bought!   Positive
+              My order arrived broken and late.   Negative
+     Such an inspiring story, highly recommend.   Positive
 
-One-shot
-What a wonderful experience! | positive -> positive, positive
-I regret buying this. | negative -> negative, negative
-The package arrived on Monday. | neutral -> neutral, neutral
-Accuracy: 100.0%
-Consistency: 100.0%
-Total tokens: 308
+ Zero-shot
+ case  repeat true_label predicted_label  seconds  input_tokens  output_tokens
+    1       1   Positive        Positive    0.213            39              2
+    1       2   Positive        Positive    0.030            39              2
+    2       1   Negative        Negative    0.090            38              2
+    2       2   Negative        Negative    0.032            38              2
+    3       1   Negative        Negative    0.104            41              2
+    3       2   Negative        Negative    0.032            41              2
+    4       1   Positive        Positive    0.096            40              2
+    4       2   Positive        Positive    0.028            40              2
+    5       1    Neutral        Negative    0.091            39              2
+    5       2    Neutral        Negative    0.027            39              2
+    6       1   Positive        Positive    0.093            40              2
+    6       2   Positive        Positive    0.027            40              2
+    7       1   Negative        Negative    0.109            37              2
+    7       2   Negative        Negative    0.028            37              2
+    8       1   Positive        Positive    0.086            38              2
+    8       2   Positive        Positive    0.028            38              2
 
-Few-shot
-What a wonderful experience! | positive -> positive, positive
-I regret buying this. | negative -> negative, negative
-The package arrived on Monday. | neutral -> positive, positive
-Accuracy: 66.7%
-Consistency: 100.0%
-Total tokens: 500
+ One-shot
+ case  repeat true_label predicted_label  seconds  input_tokens  output_tokens
+    1       1   Positive        Positive    0.095            53              2
+    1       2   Positive        Positive    0.023            53              2
+    2       1   Negative        Negative    0.056            52              2
+    2       2   Negative        Negative    0.025            52              2
+    3       1   Negative        Negative    0.082            55              2
+    3       2   Negative        Negative    0.023            55              2
+    4       1   Positive        Positive    0.090            54              2
+    4       2   Positive        Positive    0.030            54              2
+    5       1    Neutral        Negative    0.093            53              2
+    5       2    Neutral        Negative    0.027            53              2
+    6       1   Positive        Positive    0.095            54              2
+    6       2   Positive        Positive    0.027            54              2
+    7       1   Negative        Negative    0.084            51              2
+    7       2   Negative        Negative    0.027            51              2
+    8       1   Positive        Positive    0.085            52              2
+    8       2   Positive        Positive    0.027            52              2
 
+ Few-shot
+ case  repeat true_label predicted_label  seconds  input_tokens  output_tokens
+    1       1   Positive        Positive    0.315            87              2
+    1       2   Positive        Positive    0.032            87              2
+    2       1   Negative        Negative    0.092            86              2
+    2       2   Negative        Negative    0.031            86              2
+    3       1   Negative        Negative    0.107            89              2
+    3       2   Negative        Negative    0.032            89              2
+    4       1   Positive        Positive    0.104            88              2
+    4       2   Positive        Positive    0.035            88              2
+    5       1    Neutral         Neutral    0.101            87              2
+    5       2    Neutral        Positive    0.032            87              2
+    6       1   Positive        Positive    0.097            88              2
+    6       2   Positive        Positive    0.027            88              2
+    7       1   Negative        Negative    0.095            85              2
+    7       2   Negative        Negative    0.030            85              2
+    8       1   Positive        Positive    0.086            86              2
+    8       2   Positive        Positive    0.028            86              2
 
+Summary (accuracy and consistency are fractions):
+ strategy  accuracy  consistency  input_tokens  output_tokens  mean_seconds
+Zero-shot    0.8750        1.000           624             32         0.070
+ One-shot    0.8750        1.000           848             32         0.056
+ Few-shot    0.9375        0.875          1392             32         0.078
+
+Manual uses binary prompts although case 5 is Neutral.
+Few-shot examples overlap cases 1, 2 and 4; not a held-out evaluation.
